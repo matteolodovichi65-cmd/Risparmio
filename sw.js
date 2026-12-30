@@ -1,4 +1,4 @@
-const CACHE_NAME = "risparmiosmart-v5";
+const CACHE_NAME = "risparmiosmart-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
