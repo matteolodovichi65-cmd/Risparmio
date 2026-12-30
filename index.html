@@ -4,491 +4,498 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RisparmioSmart - Finanze & Conti</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
+            theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
         }
     </script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
     <style>
-        body {
-            background-color: #020617;
-            color: #f8fafc;
-            -webkit-tap-highlight-color: transparent;
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #334155;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #475569;
-        }
-        .glass-card {
-            background: rgba(15, 23, 42, 0.78);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .input-dark {
-            background-color: #0b1120;
-            border: 1px solid #1e293b;
-            color: #f8fafc;
-            transition: all 0.2s;
-        }
-        .input-dark:focus {
-            border-color: #6366f1;
-            outline: none;
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
-        }
-        .drawer-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.7);
-            backdrop-filter: blur(2px);
-            z-index: 45;
-            display: none;
-        }
-        .drawer-backdrop.open {
-            display: block;
-        }
+        body { background-color: #020617; color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .glass-card { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .input-dark { background-color: #0b1120; border: 1px solid #1e293b; color: #f8fafc; }
+        .drawer-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 45; display: none; }
+        .drawer-backdrop.open { display: block; }
         .drawer {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 272px;
-            height: 100dvh;
-            background: #0f172a;
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 50;
-            transform: translateX(-100%);
-            transition: transform 0.22s ease;
-            display: flex;
-            flex-direction: column;
-            padding: 18px 14px;
-            gap: 6px;
+            position: fixed; top: 0; left: 0; width: 272px; height: 100dvh;
+            background: #0f172a; border-right: 1px solid rgba(255,255,255,0.1);
+            z-index: 50; transform: translateX(-100%); transition: transform 0.2s ease;
+            display: flex; flex-direction: column; padding: 18px 14px; gap: 6px;
         }
-        .drawer.open {
-            transform: translateX(0);
-        }
-        .nav-item {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #94a3b8;
-            transition: all 0.15s ease;
-            text-align: left;
-        }
-        .nav-item:hover {
-            background: rgba(30, 41, 59, 0.7);
-            color: #f8fafc;
-        }
-        .nav-item.active {
-            background: rgba(99, 102, 241, 0.2);
-            color: #e0e7ff;
-            border: 1px solid rgba(99, 102, 241, 0.35);
-        }
-        .view-section {
-            display: none;
-        }
-        .view-section.active {
-            display: block;
-        }
+        .drawer.open { transform: translateX(0); }
+        .nav-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; font-size: 14px; font-weight: 600; color: #cbd5e1; text-align: left; }
+        .nav-item.active { background: rgba(99, 102, 241, 0.25); color: #fff; }
+        .view-section { display: none; }
+        .view-section.active { display: block; }
     </style>
     <link rel="manifest" href="./manifest.webmanifest">
     <meta name="theme-color" content="#0b1020">
 </head>
-<body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200 pb-16">
+<body class="min-h-screen antialiased pb-16">
+    <div id="jsErrorBanner" class="hidden bg-rose-950 border-b border-rose-500 text-rose-200 text-xs px-4 py-2 font-mono"></div>
 
-    <!-- Header / Navbar -->
     <header class="sticky top-0 z-30 glass-card border-b border-slate-800/80">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
-                <button id="burgerBtn" type="button" onclick="toggleDrawer(true)" aria-label="Apri menu" class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 flex items-center justify-center transition shrink-0 cursor-pointer">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
-                </button>
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0 hidden sm:flex">
-                    <i data-lucide="wallet" class="w-5 h-5 text-white"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 id="currentPageTitle" class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight truncate">Panoramica</h1>
-                    <p class="text-[11px] text-slate-400 font-medium hidden sm:block">RisparmioSmart · Conti & Risparmio</p>
-                </div>
+                <button id="burgerBtn" type="button" onclick="toggleDrawer(true)" aria-label="Apri menu" class="w-10 h-10 rounded-xl bg-slate-800 text-white border border-slate-700 flex items-center justify-center text-lg font-bold shrink-0">☰</button>
+                <h1 id="currentPageTitle" class="font-bold text-base text-white truncate">Panoramica</h1>
             </div>
 
-            <!-- Controlli Header -->
             <div class="flex items-center gap-2 shrink-0">
-                <!-- Filtro Mese -->
-                <div class="relative">
-                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <select id="monthFilter" class="input-dark rounded-xl pl-8 pr-7 py-2 text-xs sm:text-sm font-medium appearance-none cursor-pointer">
-                        <option value="ALL">Tutti i mesi</option>
-                    </select>
-                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                </div>
-
-                <!-- Esporta CSV -->
-                <button onclick="exportToCSV()" title="Esporta in CSV (Excel)" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
-                    <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i>
-                    <span class="hidden md:inline">Esporta CSV</span>
-                </button>
-
-                <!-- Reset -->
-                <button onclick="openResetModal()" title="Svuota o ripristina dati" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-400 hover:border-rose-500/40 text-slate-400 border border-slate-700/80 transition cursor-pointer">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <select id="monthFilter" class="input-dark rounded-xl px-3 py-2 text-xs font-medium">
+                    <option value="ALL">Tutti i mesi</option>
+                </select>
+                <button type="button" onclick="exportToCSV()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-emerald-400 border border-slate-700 text-xs font-bold">CSV</button>
+                <button type="button" onclick="openResetModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-rose-400 border border-slate-700 text-xs font-bold">Reset</button>
             </div>
         </div>
     </header>
 
-    <!-- Drawer Laterale -->
     <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
-    <aside id="navDrawer" class="drawer" aria-label="Menu sezioni">
-        <div class="flex items-center justify-between px-2 pb-4 mb-2 border-b border-slate-800">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center">
-                    <i data-lucide="wallet" class="w-4 h-4 text-white"></i>
-                </div>
-                <span class="font-bold text-sm text-white">RisparmioSmart</span>
-            </div>
-            <button type="button" onclick="toggleDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+    <aside id="navDrawer" class="drawer">
+        <div class="flex items-center justify-between px-2 pb-3 mb-2 border-b border-slate-800">
+            <span class="font-bold text-sm text-white">RisparmioSmart</span>
+            <button type="button" onclick="toggleDrawer(false)" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs">✕</button>
         </div>
-
-        <button type="button" class="nav-item active" data-view="home" onclick="switchView('home', 'Panoramica')">
-            <i data-lucide="landmark" class="w-4 h-4"></i>
-            Panoramica
-        </button>
-        <button type="button" class="nav-item" data-view="accounts" onclick="switchView('accounts', 'Conti e Saldi')">
-            <i data-lucide="credit-card" class="w-4 h-4"></i>
-            Conti
-        </button>
-        <button type="button" class="nav-item" data-view="savings" onclick="switchView('savings', 'Risparmio')">
-            <i data-lucide="piggy-bank" class="w-4 h-4"></i>
-            Risparmio
-        </button>
-        <button type="button" class="nav-item" data-view="charts" onclick="switchView('charts', 'Grafici')">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-            Grafici
-        </button>
-        <button type="button" class="nav-item" data-view="movements" onclick="switchView('movements', 'Movimenti')">
-            <i data-lucide="list" class="w-4 h-4"></i>
-            Movimenti
-        </button>
+        <button type="button" class="nav-item active" data-view="home" onclick="switchView('home', 'Panoramica')">Panoramica</button>
+        <button type="button" class="nav-item" data-view="accounts" onclick="switchView('accounts', 'Conti e Saldi')">Conti</button>
+        <button type="button" class="nav-item" data-view="savings" onclick="switchView('savings', 'Risparmio')">Risparmio</button>
+        <button type="button" class="nav-item" data-view="charts" onclick="switchView('charts', 'Grafici')">Grafici</button>
+        <button type="button" class="nav-item" data-view="movements" onclick="switchView('movements', 'Movimenti')">Movimenti</button>
     </aside>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
-
-        <!-- 1. PAGINA INIZIALE: SOLO SALDO TOTALE -->
+    <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
         <section id="view-home" class="view-section active">
-            <div class="glass-card rounded-3xl p-7 sm:p-10 relative overflow-hidden border-indigo-500/30 bg-gradient-to-br from-indigo-950/60 to-slate-900/90 max-w-2xl mx-auto">
-                <div class="flex items-center justify-between mb-4">
-                    <span class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-indigo-300">Saldo Totale</span>
-                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 flex items-center justify-center">
-                        <i data-lucide="landmark" class="w-5 h-5 text-indigo-400"></i>
-                    </div>
-                </div>
-                <div class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight" id="kpiPatrimonio">€ 0,00</div>
-                <p class="text-xs sm:text-sm text-indigo-300/80 mt-2 font-medium" id="kpiPatrimonioSub">Somma di tutti i conti</p>
+            <div class="glass-card rounded-3xl p-8 border-indigo-500/30 bg-gradient-to-br from-indigo-950/60 to-slate-900/90 max-w-2xl mx-auto">
+                <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-3">Saldo Totale</div>
+                <div class="text-4xl sm:text-5xl font-extrabold text-white" id="kpiPatrimonio">€ 0,00</div>
+                <p class="text-xs sm:text-sm text-indigo-300/80 mt-2" id="kpiPatrimonioSub">Somma di tutti i conti</p>
             </div>
         </section>
 
-        <!-- 2. PAGINA CONTI -->
         <section id="view-accounts" class="view-section">
             <div class="glass-card rounded-2xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div>
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="credit-card" class="w-5 h-5 text-indigo-400"></i>
-                            Conti e Saldi
-                        </h2>
-                        <p class="text-xs text-slate-400 mt-0.5">Imposta il saldo iniziale reale di ogni carta o conto. Il saldo attuale si aggiorna da solo.</p>
-                    </div>
-                    <button onclick="openAccountModal()" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-lg shadow-indigo-500/20 cursor-pointer">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        Nuovo Conto
-                    </button>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <h2 class="text-base font-bold text-white">Conti e Saldi</h2>
+                    <button type="button" onclick="openAccountModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Nuovo Conto</button>
                 </div>
                 <div id="accountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
             </div>
         </section>
 
-        <!-- 3. PAGINA RISPARMIO -->
         <section id="view-savings" class="view-section space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="glass-card rounded-2xl p-5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Entrate Periodo</span>
-                        <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400" id="kpiEntrate">€ 0,00</div>
+                    <div class="text-xs text-slate-400 uppercase font-semibold">Entrate Periodo</div>
+                    <div class="text-2xl font-extrabold text-emerald-400 mt-1" id="kpiEntrate">€ 0,00</div>
                     <p class="text-xs text-slate-400 mt-1" id="kpiEntrateCount">0 movimenti</p>
                 </div>
-
                 <div class="glass-card rounded-2xl p-5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Uscite Periodo</span>
-                        <i data-lucide="trending-down" class="w-4 h-4 text-rose-400"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-rose-400" id="kpiUscite">€ 0,00</div>
+                    <div class="text-xs text-slate-400 uppercase font-semibold">Uscite Periodo</div>
+                    <div class="text-2xl font-extrabold text-rose-400 mt-1" id="kpiUscite">€ 0,00</div>
                     <p class="text-xs text-slate-400 mt-1" id="kpiUsciteCount">0 movimenti</p>
                 </div>
-
                 <div class="glass-card rounded-2xl p-5">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Risparmio Netto</span>
-                        <i data-lucide="piggy-bank" class="w-4 h-4 text-amber-400"></i>
-                    </div>
-                    <div class="text-2xl sm:text-3xl font-extrabold text-white" id="kpiRisparmio">€ 0,00</div>
+                    <div class="text-xs text-slate-400 uppercase font-semibold">Risparmio Netto</div>
+                    <div class="text-2xl font-extrabold text-white mt-1" id="kpiRisparmio">€ 0,00</div>
                     <p class="text-xs text-slate-400 mt-1" id="kpiTasso">Tasso risparmio: 0,0%</p>
                 </div>
             </div>
-
             <div class="glass-card rounded-2xl p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/20 flex items-center justify-center shrink-0">
-                            <i data-lucide="target" class="w-5 h-5 text-indigo-400"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-base font-bold text-white">Obiettivo di Risparmio Mensile</h2>
-                            <p class="text-xs text-slate-400">Confrontato con il risparmio netto del periodo selezionato</p>
-                        </div>
-                    </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <h2 class="text-base font-bold text-white">Obiettivo di Risparmio Mensile</h2>
                     <div class="flex items-center gap-2">
-                        <span class="text-xs text-slate-400 font-medium">Target (€):</span>
-                        <input type="number" id="savingsGoalInput" min="0" step="50" class="input-dark rounded-xl px-3 py-1.5 w-28 text-sm font-bold text-right" placeholder="500">
-                        <button onclick="saveSavingsGoal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
-                            Salva
-                        </button>
+                        <input type="number" id="savingsGoalInput" min="0" step="50" class="input-dark rounded-xl px-3 py-1.5 w-28 text-sm font-bold text-right">
+                        <button type="button" onclick="saveSavingsGoal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Salva</button>
                     </div>
                 </div>
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between text-xs font-semibold">
-                        <span id="goalProgressText" class="text-slate-300">0% raggiunto</span>
-                        <span id="goalRemainingText" class="text-indigo-300">Mancano € 0,00</span>
-                    </div>
-                    <div class="w-full h-3.5 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/50 p-0.5">
-                        <div id="goalProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 transition-all duration-500" style="width: 0%;"></div>
-                    </div>
+                <div class="flex justify-between text-xs font-semibold mb-2">
+                    <span id="goalProgressText" class="text-slate-300">0% raggiunto</span>
+                    <span id="goalRemainingText" class="text-indigo-300">Mancano € 0,00</span>
+                </div>
+                <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="goalProgressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
                 </div>
             </div>
         </section>
 
-        <!-- 4. PAGINA GRAFICI -->
         <section id="view-charts" class="view-section">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="glass-card rounded-2xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-sm font-bold text-white">Ripartizione Uscite</h3>
-                            <p class="text-xs text-slate-400">Per categoria nel periodo</p>
-                        </div>
-                        <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400"></i>
-                    </div>
-                    <div class="relative flex-1 min-h-[280px] flex items-center justify-center">
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-3">Ripartizione Uscite</h3>
+                    <div class="relative h-64">
                         <canvas id="expensesDonutChart"></canvas>
-                        <div id="donutEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-xs">
-                            <i data-lucide="pie-chart" class="w-8 h-8 mb-2 opacity-40"></i>
-                            Nessuna uscita nel periodo
-                        </div>
+                        <div id="donutEmptyState" class="hidden absolute inset-0 flex items-center justify-center text-slate-500 text-xs">Nessuna uscita nel periodo</div>
                     </div>
                 </div>
-
-                <div class="glass-card rounded-2xl p-5 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <div>
-                            <h3 class="text-sm font-bold text-white">Entrate vs Uscite</h3>
-                            <p class="text-xs text-slate-400">Confronto flussi di cassa</p>
-                        </div>
-                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-slate-400"></i>
-                    </div>
-                    <div class="relative flex-1 min-h-[280px] flex items-center justify-center">
+                <div class="glass-card rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white mb-3">Entrate vs Uscite</h3>
+                    <div class="relative h-64">
                         <canvas id="comparisonBarChart"></canvas>
-                        <div id="barEmptyState" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-xs">
-                            <i data-lucide="bar-chart-3" class="w-8 h-8 mb-2 opacity-40"></i>
-                            Nessun dato disponibile
-                        </div>
+                        <div id="barEmptyState" class="hidden absolute inset-0 flex items-center justify-center text-slate-500 text-xs">Nessun dato disponibile</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 5. PAGINA MOVIMENTI -->
         <section id="view-movements" class="view-section space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col">
+                <div class="lg:col-span-4 glass-card rounded-2xl p-5">
                     <div class="flex items-center justify-between mb-4">
-                        <h2 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="plus-circle" class="w-5 h-5 text-indigo-400"></i>
-                            Nuovo Movimento
-                        </h2>
-                        <button type="button" onclick="openCategoriesModal()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold flex items-center gap-1 transition cursor-pointer">
-                            <i data-lucide="tags" class="w-3.5 h-3.5"></i>
-                            Categorie
-                        </button>
+                        <h2 class="text-base font-bold text-white">Nuovo Movimento</h2>
+                        <button type="button" onclick="openCategoriesModal()" class="text-xs text-indigo-400 font-semibold">Categorie</button>
                     </div>
-
-                    <form id="transactionForm" class="space-y-3.5 flex-1 flex flex-col">
-                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900/90 rounded-xl border border-slate-800">
-                            <button type="button" id="btnTypeUscita" onclick="setTransactionType('uscita')" class="py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-rose-500/20 text-rose-400 border border-rose-500/30 cursor-pointer">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Uscita
-                            </button>
-                            <button type="button" id="btnTypeEntrata" onclick="setTransactionType('entrata')" class="py-2 rounded-lg text-sm font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-slate-200 border border-transparent cursor-pointer">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Entrata
-                            </button>
+                    <form id="transactionForm" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-900 rounded-xl border border-slate-800">
+                            <button type="button" id="btnTypeUscita" onclick="setTransactionType('uscita')" class="py-2 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-400">Uscita</button>
+                            <button type="button" id="btnTypeEntrata" onclick="setTransactionType('entrata')" class="py-2 rounded-lg text-xs font-bold text-slate-400">Entrata</button>
                         </div>
                         <input type="hidden" id="txType" value="uscita">
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Importo (€) *</label>
-                                <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="0.00" class="input-dark rounded-xl px-3 py-2.5 w-full text-sm font-bold">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Data *</label>
-                                <input type="date" id="txDate" required class="input-dark rounded-xl px-3 py-2.5 w-full text-sm font-medium">
-                            </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="txAmount" step="0.01" min="0.01" required placeholder="Importo €" class="input-dark rounded-xl px-3 py-2 text-sm font-bold">
+                            <input type="date" id="txDate" required class="input-dark rounded-xl px-3 py-2 text-sm">
                         </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Conto / Carta *</label>
-                            <select id="txAccount" required class="input-dark rounded-xl px-3 py-2.5 w-full text-sm font-medium cursor-pointer"></select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Categoria *</label>
-                            <select id="txCategory" required class="input-dark rounded-xl px-3 py-2.5 w-full text-sm font-medium cursor-pointer"></select>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Descrizione *</label>
-                            <input type="text" id="txDescription" required placeholder="Es. Stipendio, Spesa Coop, Pieno GPL..." class="input-dark rounded-xl px-3 py-2.5 w-full text-sm">
-                        </div>
-
-                        <button type="submit" class="mt-auto w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2 cursor-pointer">
-                            <i data-lucide="check" class="w-4 h-4"></i>
-                            Registra Movimento
-                        </button>
+                        <select id="txAccount" required class="input-dark rounded-xl px-3 py-2 w-full text-sm"></select>
+                        <select id="txCategory" required class="input-dark rounded-xl px-3 py-2 w-full text-sm"></select>
+                        <input type="text" id="txDescription" required placeholder="Descrizione..." class="input-dark rounded-xl px-3 py-2 w-full text-sm">
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-sm">Registra Movimento</button>
                     </form>
                 </div>
-
                 <div class="lg:col-span-8 glass-card rounded-2xl p-5">
-                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
                         <div>
-                            <h2 class="text-base font-bold text-white flex items-center gap-2">
-                                <i data-lucide="list" class="w-5 h-5 text-indigo-400"></i>
-                                Storico Movimenti
-                            </h2>
-                            <p class="text-xs text-slate-400 mt-0.5" id="listSummaryText">Visualizzati 0 movimenti</p>
+                            <h2 class="text-base font-bold text-white">Storico Movimenti</h2>
+                            <p class="text-xs text-slate-400" id="listSummaryText">Visualizzati 0 movimenti</p>
                         </div>
-
-                        <div class="flex flex-col sm:flex-row flex-wrap gap-2.5">
-                            <div class="relative flex-1 sm:flex-initial">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                                <input type="text" id="searchInput" placeholder="Cerca descrizione..." class="input-dark rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm w-full sm:w-48">
-                            </div>
-
-                            <select id="accountListFilter" class="input-dark rounded-xl px-3 py-2 text-xs sm:text-sm font-medium cursor-pointer">
-                                <option value="ALL">Tutti i conti</option>
-                            </select>
-
-                            <div class="flex p-1 bg-slate-900/90 rounded-xl border border-slate-800 self-start">
-                                <button onclick="setListFilter('all')" id="filterAll" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white cursor-pointer">Tutti</button>
-                                <button onclick="setListFilter('entrata')" id="filterEntrata" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white cursor-pointer">Entrate</button>
-                                <button onclick="setListFilter('uscita')" id="filterUscita" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white cursor-pointer">Uscite</button>
-                            </div>
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="searchInput" placeholder="Cerca..." class="input-dark rounded-xl px-3 py-1.5 text-xs">
+                            <select id="accountListFilter" class="input-dark rounded-xl px-3 py-1.5 text-xs"><option value="ALL">Tutti i conti</option></select>
+                            <button type="button" onclick="setListFilter('all')" id="filterAll" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">Tutti</button>
+                            <button type="button" onclick="setListFilter('entrata')" id="filterEntrata" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400">Entrate</button>
+                            <button type="button" onclick="setListFilter('uscita')" id="filterUscita" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400">Uscite</button>
                         </div>
                     </div>
-
-                    <div class="overflow-x-auto -mx-5 px-5">
-                        <table class="w-full text-left border-collapse min-w-[680px]">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
                             <thead>
-                                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                                    <th class="pb-3 pl-2">Data</th>
-                                    <th class="pb-3">Descrizione</th>
-                                    <th class="pb-3">Conto / Carta</th>
-                                    <th class="pb-3">Categoria</th>
-                                    <th class="pb-3 text-right">Importo</th>
-                                    <th class="pb-3 text-right pr-2 w-14">Azioni</th>
+                                <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                    <th class="pb-2">Data</th><th class="pb-2">Descrizione</th><th class="pb-2">Conto</th><th class="pb-2">Categoria</th><th class="pb-2 text-right">Importo</th><th class="pb-2 text-right">Azioni</th>
                                 </tr>
                             </thead>
                             <tbody id="transactionsTableBody" class="divide-y divide-slate-800/60 text-sm"></tbody>
                         </table>
                     </div>
-
-                    <div id="emptyListState" class="hidden py-12 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-slate-800/80 flex items-center justify-center mx-auto mb-3 text-slate-500">
-                            <i data-lucide="inbox" class="w-6 h-6"></i>
-                        </div>
-                        <p class="text-sm font-semibold text-slate-300">Nessun movimento trovato</p>
-                        <p class="text-xs text-slate-500 mt-1">Prova a cambiare i filtri o registra una nuova entrata/uscita.</p>
-                    </div>
+                    <div id="emptyListState" class="hidden py-10 text-center text-xs text-slate-500">Nessun movimento trovato</div>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- Modale Aggiungi / Modifica Conto -->
-    <div id="accountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-slate-700 shadow-2xl">
-            <div class="flex items-center justify-between mb-5">
-                <h3 id="accountModalTitle" class="text-lg font-bold text-white">Nuovo Conto</h3>
-                <button onclick="closeAccountModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+    <!-- Modali essenziali -->
+    <div id="accountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-slate-700">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="accountModalTitle" class="text-base font-bold text-white">Nuovo Conto</h3>
+                <button type="button" onclick="closeAccountModal()" class="text-slate-400">✕</button>
             </div>
-            <form id="accountForm" class="space-y-4">
+            <form id="accountForm" class="space-y-3">
                 <input type="hidden" id="editAccountId">
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Nome Conto / Carta *</label>
-                    <input type="text" id="accName" required placeholder="Es. Revolut, BancoPosta, PostePay..." class="input-dark rounded-xl px-3 py-2.5 w-full text-sm">
+                <input type="text" id="accName" required placeholder="Nome conto" class="input-dark rounded-xl px-3 py-2 w-full text-sm">
+                <input type="number" id="accInitialBalance" step="0.01" required placeholder="Saldo iniziale €" class="input-dark rounded-xl px-3 py-2 w-full text-sm font-bold">
+                <input type="color" id="accColor" value="#6366f1" class="w-12 h-9 rounded bg-transparent">
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold">Salva</button>
+                    <button type="button" id="btnDeleteAccount" onclick="deleteCurrentAccount()" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">Elimina</button>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Saldo Iniziale Reale (€) *</label>
-                    <input type="number" id="accInitialBalance" step="0.01" required placeholder="0.00" class="input-dark rounded-xl px-3 py-2.5 w-full text-sm font-bold">
-                    <p class="text-[11px] text-slate-500 mt-1">Inserisci quanti soldi hai già su questo conto prima di registrare i movimenti.</p>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-2">Colore Etichetta</label>
-                    <div class="flex items-center gap-2.5" id="colorPicker">
-                        <input type="color" id="accColor" value="#6366f1" class="w-10 h-10 rounded-lg bg-transparent border border-slate-700 cursor-pointer p-0.5">
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="setAccColor('#3b82f6')" class="w-7 h-7 rounded-full bg-blue-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                            <button type="button" onclick="setAccColor('#8b5cf6')" class="w-7 h-7 rounded-full bg-violet-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                            <button type="button" onclick="setAccColor('#f59e0b')" class="w-7 h-7 rounded-full bg-amber-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                            <button type="button" onclick="setAccColor('#10b981')" class="w-7 h-7 rounded-full bg-emerald-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                            <button type="button" onclick="setAccColor('#06b6d4')" class="w-7 h-7 rounded-full bg-cyan-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                            <button type="button" onclick="setAccColor('#f43f5e')" class="w-7 h-7 rounded-full bg-rose-500 ring-2 ring-transparent hover:ring-white transition cursor-pointer"></button>
-                        </div>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2 pt-2">
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:
+            </form>
+        </div>
+    </div>
+
+    <div id="categoriesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-slate-700">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-white">Categorie</h3>
+                <button type="button" onclick="closeCategoriesModal()" class="text-slate-400">✕</button>
+            </div>
+            <form id="addCategoryForm" class="flex gap-2 mb-4">
+                <select id="newCatType" class="input-dark rounded-xl px-2 py-2 text-xs"><option value="uscita">Uscita</option><option value="entrata">Entrata</option></select>
+                <input type="text" id="newCatName" required placeholder="Nuova..." class="input-dark rounded-xl px-3 py-2 text-sm flex-1">
+                <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">OK</button>
+            </form>
+            <div class="space-y-3">
+                <div><div class="text-xs text-rose-400 mb-1">Uscite</div><div id="listCatUscita" class="flex flex-wrap gap-1.5"></div></div>
+                <div><div class="text-xs text-emerald-400 mb-1">Entrate</div><div id="listCatEntrata" class="flex flex-wrap gap-1.5"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+        <div class="glass-card rounded-2xl max-w-sm w-full p-6 border border-slate-700 space-y-2">
+            <h3 class="text-base font-bold text-white mb-2">Gestione Dati</h3>
+            <button type="button" onclick="clearTransactionsOnly()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">Svuota solo Movimenti</button>
+            <button type="button" onclick="restoreFullDefaults()" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold">Ripristina Tutto di Esempio</button>
+            <button type="button" onclick="closeResetModal()" class="w-full py-2 text-slate-400 text-sm">Annulla</button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 opacity-0 pointer-events-none transition-opacity">
+        <div class="bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-xl text-xs font-semibold" id="toastMessage">OK</div>
+    </div>
+
+    <script>
+        window.addEventListener('error', (e) => {
+            const b = document.getElementById('jsErrorBanner');
+            if (b) { b.textContent = 'Errore JS: ' + e.message; b.classList.remove('hidden'); }
+        });
+        function safeIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                try { window.lucide.createIcons(); } catch (_) {}
+            }
+        }
+        const STORAGE_KEYS = { accounts: 'rs_v2_accounts', categories: 'rs_v2_categories', transactions: 'rs_v2_transactions', goal: 'rs_v2_goal' };
+        function getDefaultAccounts() {
+            return [
+                { id: 'acc-bancoposta', name: 'BancoPosta', initialBalance: 1200, color: '#3b82f6' },
+                { id: 'acc-revolut', name: 'Revolut', initialBalance: 350, color: '#8b5cf6' },
+                { id: 'acc-postepay', name: 'PostePay', initialBalance: 150, color: '#f59e0b' },
+                { id: 'acc-deposito', name: 'Conto Deposito', initialBalance: 2500, color: '#10b981' },
+                { id: 'acc-contanti', name: 'Contanti', initialBalance: 120, color: '#64748b' }
+            ];
+        }
+        function getDefaultCategories() {
+            return { entrata: ['Stipendio', 'Extra', 'Altro'], uscita: ['Spesa', 'Auto', 'Casa', 'Svago', 'Altro'] };
+        }
+        function getDefaultTransactions() {
+            const ym = new Date().toISOString().slice(0, 7);
+            return [
+                { id: 'tx-1', type: 'entrata', amount: 1650, description: 'Stipendio', category: 'Stipendio', accountId: 'acc-bancoposta', date: ym + '-01' },
+                { id: 'tx-2', type: 'uscita', amount: 112.4, description: 'Spesa', category: 'Spesa', accountId: 'acc-revolut', date: ym + '-05' }
+            ];
+        }
+        let accounts = [], categories = { entrata: [], uscita: [] }, transactions = [], savingsGoal = 500, currentListFilter = 'all', activeView = 'home', donutChart = null, barChart = null;
+
+        function toggleDrawer(open) {
+            document.getElementById('navDrawer').classList.toggle('open', open);
+            document.getElementById('drawerBackdrop').classList.toggle('open', open);
+        }
+        function switchView(viewName, titleText) {
+            activeView = viewName;
+            document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === 'view-' + viewName));
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
+            document.getElementById('currentPageTitle').textContent = titleText;
+            toggleDrawer(false);
+            if (viewName === 'charts') renderChartsNow();
+        }
+        function loadAllData() {
+            try {
+                accounts = JSON.parse(localStorage.getItem(STORAGE_KEYS.accounts)) || getDefaultAccounts();
+                categories = JSON.parse(localStorage.getItem(STORAGE_KEYS.categories)) || getDefaultCategories();
+                transactions = JSON.parse(localStorage.getItem(STORAGE_KEYS.transactions)) || getDefaultTransactions();
+                const g = localStorage.getItem(STORAGE_KEYS.goal);
+                savingsGoal = g !== null ? (parseFloat(g) || 500) : 500;
+            } catch (_) {
+                accounts = getDefaultAccounts(); categories = getDefaultCategories(); transactions = getDefaultTransactions(); savingsGoal = 500;
+            }
+            document.getElementById('savingsGoalInput').value = savingsGoal;
+        }
+        function saveAccounts() { localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts)); }
+        function saveCategories() { localStorage.setItem(STORAGE_KEYS.categories, JSON.stringify(categories)); }
+        function saveTransactions() { localStorage.setItem(STORAGE_KEYS.transactions, JSON.stringify(transactions)); }
+        function getAccountBalance(id) {
+            const acc = accounts.find(a => a.id === id);
+            if (!acc) return 0;
+            let b = Number(acc.initialBalance) || 0;
+            transactions.forEach(t => { if (t.accountId === id) b += (t.type === 'entrata' ? t.amount : -t.amount); });
+            return b;
+        }
+        function getPeriodTx() {
+            const m = document.getElementById('monthFilter').value;
+            return m === 'ALL' ? transactions : transactions.filter(t => t.date.startsWith(m));
+        }
+        function updateAllUI() {
+            renderAccounts(); populateAccountSelects();
+            const tx = getPeriodTx();
+            let e = 0, u = 0, ce = 0, cu = 0;
+            tx.forEach(t => { if (t.type === 'entrata') { e += t.amount; ce++; } else { u += t.amount; cu++; } });
+            const pat = accounts.reduce((s, a) => s + getAccountBalance(a.id), 0);
+            const net = e - u;
+            const rate = e > 0 ? (net / e) * 100 : 0;
+            document.getElementById('kpiPatrimonio').textContent = formatEuro(pat);
+            document.getElementById('kpiPatrimonioSub').textContent = `${accounts.length} conti attivi`;
+            document.getElementById('kpiEntrate').textContent = formatEuro(e); document.getElementById('kpiEntrateCount').textContent = `${ce} movimenti`;
+            document.getElementById('kpiUscite').textContent = formatEuro(u); document.getElementById('kpiUsciteCount').textContent = `${cu} movimenti`;
+            document.getElementById('kpiRisparmio').textContent = formatEuro(net);
+            document.getElementById('kpiTasso').textContent = `Tasso risparmio: ${rate.toFixed(1).replace('.', ',')}%`;
+            const pct = Math.max(0, (net / (savingsGoal || 1)) * 100);
+            document.getElementById('goalProgressBar').style.width = Math.min(100, pct) + '%';
+            document.getElementById('goalProgressText').textContent = `${pct.toFixed(0)}% raggiunto`;
+            document.getElementById('goalRemainingText').textContent = net >= savingsGoal ? 'Obiettivo raggiunto!' : `Mancano ${formatEuro(savingsGoal - net)}`;
+            renderTransactionsList();
+            if (activeView === 'charts') renderChartsNow();
+            safeIcons();
+        }
+        function renderChartsNow() {
+            if (typeof Chart === 'undefined') return;
+            const tx = getPeriodTx();
+            const byCat = {};
+            let e = 0, u = 0;
+            tx.forEach(t => { if (t.type === 'entrata') e += t.amount; else { u += t.amount; byCat[t.category] = (byCat[t.category] || 0) + t.amount; } });
+            if (donutChart) donutChart.destroy();
+            if (barChart) barChart.destroy();
+            const labels = Object.keys(byCat);
+            document.getElementById('donutEmptyState').classList.toggle('hidden', labels.length > 0);
+            if (labels.length > 0) {
+                donutChart = new Chart(document.getElementById('expensesDonutChart'), {
+                    type: 'doughnut',
+                    data: { labels, datasets: [{ data: Object.values(byCat), backgroundColor: ['#6366f1','#10b981','#f59e0b','#f43f5e','#3b82f6'] }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#cbd5e1' } } } }
+                });
+            }
+            document.getElementById('barEmptyState').classList.toggle('hidden', (e + u) > 0);
+            if ((e + u) > 0) {
+                barChart = new Chart(document.getElementById('comparisonBarChart'), {
+                    type: 'bar',
+                    data: { labels: ['Entrate', 'Uscite'], datasets: [{ data: [e, u], backgroundColor: ['#10b981', '#f43f5e'] }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#e2e8f0' } } } }
+                });
+            }
+        }
+        function renderAccounts() {
+            const g = document.getElementById('accountsGrid'); g.innerHTML = '';
+            accounts.forEach(a => {
+                const bal = getAccountBalance(a.id);
+                g.innerHTML += `<div class="rounded-2xl p-4 bg-slate-900 border border-slate-800 flex justify-between items-center"><div><div class="font-bold text-sm text-white">${escapeHtml(a.name)}</div><div class="text-lg font-extrabold text-indigo-300 mt-1">${formatEuro(bal)}</div></div><button type="button" onclick="openAccountModal('${a.id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-white">Modifica</button></div>`;
+            });
+        }
+        function populateAccountSelects() {
+            const s1 = document.getElementById('txAccount'), s2 = document.getElementById('accountListFilter');
+            const p1 = s1.value, p2 = s2.value;
+            s1.innerHTML = ''; s2.innerHTML = '<option value="ALL">Tutti i conti</option>';
+            accounts.forEach(a => { s1.add(new Option(a.name, a.id)); s2.add(new Option(a.name, a.id)); });
+            if (p1) s1.value = p1; if (p2) s2.value = p2;
+        }
+        function openAccountModal(id = null) {
+            const acc = id ? accounts.find(a => a.id === id) : null;
+            document.getElementById('accountModalTitle').textContent = acc ? 'Modifica Conto' : 'Nuovo Conto';
+            document.getElementById('editAccountId').value = acc ? acc.id : '';
+            document.getElementById('accName').value = acc ? acc.name : '';
+            document.getElementById('accInitialBalance').value = acc ? acc.initialBalance : 0;
+            document.getElementById('accColor').value = acc ? acc.color : '#6366f1';
+            document.getElementById('btnDeleteAccount').classList.toggle('hidden', !acc);
+            document.getElementById('accountModal').classList.remove('hidden');
+        }
+        function closeAccountModal() { document.getElementById('accountModal').classList.add('hidden'); }
+        function deleteCurrentAccount() {
+            const id = document.getElementById('editAccountId').value;
+            if (accounts.length <= 1) return showToast('Serve almeno un conto');
+            accounts = accounts.filter(a => a.id !== id); saveAccounts(); closeAccountModal(); updateAllUI();
+        }
+        function setTransactionType(type) {
+            document.getElementById('txType').value = type;
+            document.getElementById('btnTypeUscita').className = 'py-2 rounded-lg text-xs font-bold ' + (type === 'uscita' ? 'bg-rose-500/20 text-rose-400' : 'text-slate-400');
+            document.getElementById('btnTypeEntrata').className = 'py-2 rounded-lg text-xs font-bold ' + (type === 'entrata' ? 'bg-emerald-500/20 text-emerald-400' : 'text-slate-400');
+            populateCategorySelect(type);
+        }
+        function populateCategorySelect(type) {
+            const s = document.getElementById('txCategory'); s.innerHTML = '';
+            (categories[type] || []).forEach(c => s.add(new Option(c, c)));
+        }
+        function openCategoriesModal() { renderCategoriesLists(); document.getElementById('categoriesModal').classList.remove('hidden'); }
+        function closeCategoriesModal() { document.getElementById('categoriesModal').classList.add('hidden'); }
+        function renderCategoriesLists() {
+            ['uscita','entrata'].forEach(t => {
+                const el = document.getElementById(t === 'uscita' ? 'listCatUscita' : 'listCatEntrata');
+                el.innerHTML = categories[t].map((c, i) => `<span class="px-2 py-1 rounded bg-slate-800 text-xs">${escapeHtml(c)} <button type="button" onclick="delCat('${t}',${i})" class="text-rose-400 ml-1">×</button></span>`).join('');
+            });
+        }
+        function delCat(t, i) { if (categories[t].length <= 1) return; categories[t].splice(i, 1); saveCategories(); renderCategoriesLists(); populateCategorySelect(document.getElementById('txType').value); }
+        function setListFilter(f) { currentListFilter = f; renderTransactionsList(); }
+        function renderTransactionsList() {
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const af = document.getElementById('accountListFilter').value;
+            let list = getPeriodTx().filter(t => (currentListFilter === 'all' || t.type === currentListFilter) && (af === 'ALL' || t.accountId === af) && (!q || t.description.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)));
+            list.sort((a,b) => new Date(b.date) - new Date(a.date));
+            document.getElementById('listSummaryText').textContent = `Visualizzati ${list.length} movimenti`;
+            document.getElementById('emptyListState').classList.toggle('hidden', list.length > 0);
+            document.getElementById('transactionsTableBody').innerHTML = list.map(t => {
+                const acc = accounts.find(a => a.id === t.accountId);
+                return `<tr><td class="py-2.5 text-xs text-slate-400">${t.date}</td><td class="py-2.5">${escapeHtml(t.description)}</td><td class="py-2.5 text-xs">${escapeHtml(acc ? acc.name : '-')}</td><td class="py-2.5 text-xs">${escapeHtml(t.category)}</td><td class="py-2.5 text-right font-bold ${t.type==='entrata'?'text-emerald-400':'text-rose-400'}">${t.type==='entrata'?'+':'-'} ${formatEuro(t.amount)}</td><td class="py-2.5 text-right"><button type="button" onclick="deleteTx('${t.id}')" class="text-rose-400 text-xs">Elimina</button></td></tr>`;
+            }).join('');
+        }
+        function deleteTx(id) { transactions = transactions.filter(t => t.id !== id); saveTransactions(); populateMonthFilter(); updateAllUI(); }
+        function populateMonthFilter() {
+            const s = document.getElementById('monthFilter'), prev = s.value;
+            const ms = [...new Set(transactions.map(t => (t.date || '').slice(0,7)).filter(Boolean))].sort().reverse();
+            s.innerHTML = '<option value="ALL">Tutti i mesi</option>';
+            ms.forEach(m => s.add(new Option(m, m)));
+            if (ms.includes(prev)) s.value = prev;
+        }
+        function saveSavingsGoal() { savingsGoal = parseFloat(document.getElementById('savingsGoalInput').value) || 0; localStorage.setItem(STORAGE_KEYS.goal, savingsGoal); updateAllUI(); showToast('Obiettivo salvato'); }
+        function exportToCSV() {
+            if (!transactions.length) return showToast('Nessun movimento');
+            const csv = '\uFEFFData;Tipo;Categoria;Descrizione;Importo\n' + transactions.map(t => `${t.date};${t.type};${t.category};${t.description};${t.amount}`).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'risparmiosmart.csv'; a.click();
+        }
+        function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+        function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+        function clearTransactionsOnly() { transactions = []; saveTransactions(); populateMonthFilter(); updateAllUI(); closeResetModal(); }
+        function restoreFullDefaults() { accounts = getDefaultAccounts(); categories = getDefaultCategories(); transactions = getDefaultTransactions(); savingsGoal = 500; saveAccounts(); saveCategories(); saveTransactions(); localStorage.setItem(STORAGE_KEYS.goal, '500'); populateMonthFilter(); populateCategorySelect(document.getElementById('txType').value); updateAllUI(); closeResetModal(); }
+        function formatEuro(v) { return new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(v || 0); }
+        function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+        function showToast(msg) { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; t.classList.remove('opacity-0'); setTimeout(() => t.classList.add('opacity-0'), 2200); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            document.getElementById('txDate').value = new Date().toISOString().slice(0,10);
+            populateMonthFilter();
+            populateCategorySelect('uscita');
+            updateAllUI();
+            document.getElementById('monthFilter').addEventListener('change', updateAllUI);
+            document.getElementById('accountListFilter').addEventListener('change', renderTransactionsList);
+            document.getElementById('searchInput').addEventListener('input', renderTransactionsList);
+            document.getElementById('accountForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editAccountId').value;
+                const name = document.getElementById('accName').value.trim();
+                const initialBalance = parseFloat(document.getElementById('accInitialBalance').value) || 0;
+                const color = document.getElementById('accColor').value;
+                if (id) accounts = accounts.map(a => a.id === id ? { ...a, name, initialBalance, color } : a);
+                else accounts.push({ id: 'acc-' + Date.now(), name, initialBalance, color });
+                saveAccounts(); closeAccountModal(); updateAllUI(); showToast('Conto salvato');
+            });
+            document.getElementById('addCategoryForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const t = document.getElementById('newCatType').value, n = document.getElementById('newCatName').value.trim();
+                if (!n) return;
+                categories[t].push(n); saveCategories(); document.getElementById('newCatName').value = '';
+                renderCategoriesLists(); populateCategorySelect(document.getElementById('txType').value);
+            });
+            document.getElementById('transactionForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                transactions.push({
+                    id: 'tx-' + Date.now(),
+                    type: document.getElementById('txType').value,
+                    amount: parseFloat(document.getElementById('txAmount').value) || 0,
+                    date: document.getElementById('txDate').value,
+                    accountId: document.getElementById('txAccount').value,
+                    category: document.getElementById('txCategory').value,
+                    description: document.getElementById('txDescription').value.trim()
+                });
+                saveTransactions();
+                document.getElementById('txAmount').value = '';
+                document.getElementById('txDescription').value = '';
+                populateMonthFilter(); updateAllUI(); showToast('Movimento registrato');
+            });
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+        }
+    </script>
+</body>
+</html>
