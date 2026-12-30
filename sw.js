@@ -1,8 +1,7 @@
-const CACHE_NAME = "risparmiosmart-v7";
+const CACHE_NAME = "risparmiosmart-v11";
 const CORE_ASSETS = [
   "./",
-  "./index.html",
-  "./manifest.webmanifest"
+  "./index.html"
 ];
 
 self.addEventListener("install", (event) => {
